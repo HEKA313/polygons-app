@@ -1,0 +1,34 @@
+services:
+  db:
+    image: postgis/postgis:16-3.5
+    container_name: polygons_postgis
+    environment:
+      POSTGRES_DB: polygons_db
+      POSTGRES_USER: polygons_user
+      POSTGRES_PASSWORD: polygons_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - polygons_postgis_data:/var/lib/postgresql/data
+
+  backend_main:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: backend_main
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    environment:
+      POSTGRES_DB: polygons_db
+      POSTGRES_USER: polygons_user
+      POSTGRES_PASSWORD: polygons_password
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+    depends_on:
+      - db
+
+volumes:
+  polygons_postgis_data:
