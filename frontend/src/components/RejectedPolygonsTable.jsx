@@ -1,4 +1,22 @@
-export default function RejectedPolygonsTable({ rejectedPolygons }) {
+import { deleteRejectedPolygon } from "../api/polygonsApi";
+
+export default function RejectedPolygonsTable({ rejectedPolygons, onSuccess }) {
+	async function handleDelete(id) {
+		const isConfirmed = window.confirm("Удалить отклонённый полигон?");
+
+		if (!isConfirmed) {
+			return;
+		}
+
+		try {
+			await deleteRejectedPolygon(id);
+			await onSuccess();
+		} catch (error) {
+			console.error("Ошибка удаления отклонённого полигона: ", error);
+			alert("Не удалось удалить отклонённый полигон");
+		}
+	}
+
 	return (
 		<div>
 			<h2>Отклонённые полигоны</h2>
@@ -10,6 +28,7 @@ export default function RejectedPolygonsTable({ rejectedPolygons }) {
 						<th>Название</th>
 						<th>Причина</th>
 						<th>Пересечения</th>
+						<th>Действия</th>
 					</tr>
 				</thead>
 
@@ -21,6 +40,11 @@ export default function RejectedPolygonsTable({ rejectedPolygons }) {
 							<td>{polygon.reason}</td>
 							<td>
 								<pre>{JSON.stringify(polygon.intersections, null, 2)}</pre>
+							</td>
+							<td>
+								<button type="button" onClick={() => handleDelete(polygon.id)}>
+									Удалить
+								</button>
 							</td>
 						</tr>
 					))}

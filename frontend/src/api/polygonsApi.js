@@ -55,3 +55,31 @@ export async function createPolygon(data) {
 
 	return result;
 }
+
+export async function deletePolygon(id) {
+	const response = await fetch(`${API_URL}/polygons/${id}/`, {
+		method: "DELETE",
+	});
+
+	const result = await parseResponse(response);
+
+	if (!response.ok) {
+		throw result;
+	}
+
+	return result;
+}
+
+export async function deleteRejectedPolygon(id) {
+	const response = await fetch(`${API_URL}/rejected-polygons/${id}/`, {
+		method: "DELETE",
+	});
+
+	const result = await parseResponse(response);
+
+	if (!response.ok) {
+		throw result;
+	}
+
+	return result;
+}

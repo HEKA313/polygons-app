@@ -1,4 +1,22 @@
-export default function PolygonsTable({ polygons }) {
+import { deletePolygon } from "../api/polygonsApi";
+
+export default function PolygonsTable({ polygons, onSuccess }) {
+	async function handleDelete(id) {
+		const isConfirmed = window.confirm("Удалить этот полигон?");
+
+		if (!isConfirmed) {
+			return;
+		}
+
+		try {
+			await deletePolygon(id);
+			await onSuccess();
+		} catch (error) {
+			console.error("Ошибка удаления полигона: ", error);
+			alert("Не удалось удалить полигон");
+		}
+	}
+
 	return (
 		<div>
 			<h2>Сохранённые полигоны</h2>
@@ -7,9 +25,10 @@ export default function PolygonsTable({ polygons }) {
 				<thead>
 					<tr>
 						<th>ID</th>
-						<th>Name</th>
-						<th>Polygon</th>
-						<th>Antimeridian</th>
+						<th>Название</th>
+						<th>Полигон</th>
+						<th>Антимеридиан</th>
+						<th>Действия</th>
 					</tr>
 				</thead>
 
@@ -20,6 +39,11 @@ export default function PolygonsTable({ polygons }) {
 							<td>{polygon.name}</td>
 							<td>{polygon.polygon}</td>
 							<td>{String(polygon.crosses_antimeridian)}</td>
+							<td>
+								<button type="button" onClick={() => handleDelete(polygon.id)}>
+									Удалить
+								</button>
+							</td>
 						</tr>
 					))}
 				</tbody>

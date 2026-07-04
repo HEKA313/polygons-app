@@ -28,11 +28,11 @@ export default function App() {
 
       <hr/>
 
-      <PolygonsTable polygons={polygons} />
+      <PolygonsTable polygons={polygons} onSuccess={loadData} />
 
       <hr/>
 
-      <RejectedPolygonsTable rejectedPolygons={rejectedPolygons} />
+      <RejectedPolygonsTable rejectedPolygons={rejectedPolygons} onSuccess={loadData} />
     </div>
   );
 }
