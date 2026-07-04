@@ -65,6 +65,20 @@ class PolygonsSerializer(serializers.ModelSerializer):
 		name = validated_data['name']
 		polygon = validated_data['polygon']
 
+		if Polygon.objects.filter(polygon__equals=polygon).exists():
+			raise serializers.ValidationError(
+				{
+					"polygon": "Такой полигон уже существует"
+				}
+			)
+
+		if RejectedPolygon.objects.filter(polygon__equals=polygon).exists():
+			raise serializers.ValidationError(
+				{
+					"polygon": "Такой полигон уже есть в таблице отклонённых полигонов"
+				}
+			)
+
 		checker_result = check_polygon_intersections(
 			name=name,
 			polygon=polygon,
