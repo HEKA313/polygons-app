@@ -1,6 +1,38 @@
-import { deletePolygon } from "../api/polygonsApi";
+import { useState } from "react";
+import { deletePolygon, updatePolygon } from "../api/polygonsApi";
 
 export default function PolygonsTable({ polygons, onSuccess }) {
+	const [editingId, setEditId] = useState(null);
+	const [editName, setEditName] = useState("");
+	const [editPolygon, setEditPolygon] = useState("");
+
+	function startEdit(polygon) {
+		setEditId(polygon.id);
+		setEditName(polygon.name);
+		setEditPolygon(polygon.polygon);
+	}
+
+	function cancelEdit() {
+		setEditId(null);
+		setEditName("");
+		setEditPolygon("");
+	}
+
+	async function handleSave(id) {
+		try {
+			await updatePolygon(id, {
+				name: editName,
+				polygon: editPolygon,
+			});
+
+			cancelEdit();
+			await onSuccess();
+		} catch (error) {
+			console.error("Ошибка редактирования полигона: ", error);
+			alert("Не удалось обновить полигон");
+		}
+	}
+
 	async function handleDelete(id) {
 		const isConfirmed = window.confirm("Удалить этот полигон?");
 
@@ -36,13 +68,49 @@ export default function PolygonsTable({ polygons, onSuccess }) {
 					{polygons.map((polygon) => (
 						<tr key={polygon.id}>
 							<td>{polygon.id}</td>
-							<td>{polygon.name}</td>
-							<td>{polygon.polygon}</td>
+							<td>
+								{editingId === polygon.id ? (
+									<input
+										value={editName}
+										onChange={(event) => setEditName(event.target.value)}
+									/>
+								) : (
+									polygon.name
+								)}
+							</td>
+							<td>
+								{editingId === polygon.id ? (
+									<input
+										value={editPolygon}
+										onChange={(event) => setEditPolygon(event.target.value)}
+										rows={4}
+										cols={50}
+									/>
+								) : (
+									polygon.polygon
+								)}
+							</td>
 							<td>{String(polygon.crosses_antimeridian)}</td>
 							<td>
-								<button type="button" onClick={() => handleDelete(polygon.id)}>
-									Удалить
-								</button>
+								{editingId === polygon.id ? (
+									<>
+										<button type="button" onClick={() => handleSave(polygon.id)}>
+											Сохранить
+										</button>
+										<button type="button" onClick={cancelEdit}>
+											Отмена
+										</button>
+									</>
+								) : (
+									<>
+										<button type="button" onClick={() => startEdit(polygon)}>
+											Редактировать
+										</button>
+										<button type="button" onClick={() => handleDelete(polygon.id)}>
+											Удалить
+										</button>
+									</>
+								)}
 							</td>
 						</tr>
 					))}

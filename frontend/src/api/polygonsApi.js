@@ -83,3 +83,19 @@ export async function deleteRejectedPolygon(id) {
 
 	return result;
 }
+
+export async function updatePolygon(id, data) {
+	const response = await fetch(`${API_URL}/polygons/${id}/`, {
+		method: "PATCH",
+		headers: {"Content-Type" : "application/json",},
+		body: JSON.stringify(data),
+	});
+
+	const result = await parseResponse(response);
+
+	if (!response.ok) {
+		throw result;
+	}
+
+	return result;
+}
