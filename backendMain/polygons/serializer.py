@@ -2,8 +2,9 @@ from django.contrib.gis.geos import GEOSGeometry
 from django.contrib.gis.geos.error import GEOSException
 from rest_framework import serializers
 
-from .models import Polygon
+from .models import Polygon, RejectedPolygon
 from .services import normalize_polygon
+from .checker_client import check_polygon_intersections
 
 
 class PolygonsSerializer(serializers.ModelSerializer):
@@ -61,6 +62,31 @@ class PolygonsSerializer(serializers.ModelSerializer):
 	def create(self, validated_data):
 		validated_data['crosses_antimeridian'] = getattr(self, '_crosses_antimeridian', False)
 
+		name = validated_data['name']
+		polygon = validated_data['polygon']
+
+		checker_result = check_polygon_intersections(
+			name=name,
+			polygon=polygon,
+		)
+
+		# intersections = checker_result.get('intersections', [])
+
+		if not checker_result["valid"]:
+			RejectedPolygon.objects.create(
+				name=name,
+				polygon=polygon,
+				reason="Полигон пересекается с уже существующим",
+				intersections=checker_result['intersections'],
+			)
+
+			raise serializers.ValidationError(
+				{
+					"polygon": "Полигон пересекается с уже существующим",
+					"intersections": checker_result["intersections"],
+				}
+			)
+
 		return super().create(validated_data)
 
 	def update(self, instance, validated_data):
@@ -69,3 +95,8 @@ class PolygonsSerializer(serializers.ModelSerializer):
 
 		return super().update(instance, validated_data)
 
+
+class RejectedPolygonSerializer(serializers.ModelSerializer):
+	class Meta:
+		model = RejectedPolygon
+		fields = '__all__'
