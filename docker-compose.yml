@@ -10,15 +10,20 @@ services:
       - "5432:5432"
     volumes:
       - polygons_postgis_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U polygons_user -d polygons_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   backend_main:
     build:
-      context: .
+      context: ./backendMain
       dockerfile: Dockerfile
     container_name: backend_main
     command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
     volumes:
-      - .:/app
+      - ./backendMain:/app
     ports:
       - "8000:8000"
     environment:
@@ -28,7 +33,27 @@ services:
       POSTGRES_HOST: db
       POSTGRES_PORT: 5432
     depends_on:
-      - db
+      db:
+        condition: service_healthy
 
+  backend_checker:
+    build:
+      context: ./backendChecker
+      dockerfile: Dockerfile
+    container_name: backend_checker
+    command: sh -c "python manage.py runserver 0.0.0.0:8001"
+    volumes:
+      - ./backendChecker:/app
+    ports:
+      - "8001:8001"
+    environment:
+      POSTGRES_DB: polygons_db
+      POSTGRES_USER: polygons_user
+      POSTGRES_PASSWORD: polygons_password
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+    depends_on:
+      db:
+        condition: service_healthy
 volumes:
   polygons_postgis_data:
