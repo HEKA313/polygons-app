@@ -4,6 +4,7 @@ import PolygonForm from "./components/PolygonForm";
 import PolygonsTable from "./components/PolygonsTable";
 import RejectedPolygonsTable from "./components/RejectedPolygonsTable";
 import MapView from "./components/MapView";
+import PolygonSearch from "./components/PolygonSearch";
 
 export default function App() {
   const [polygons, setPolygons] = useState([])
@@ -32,6 +33,11 @@ export default function App() {
         onClearSelectedPolygon={() => setSelectedPolygon(null)}
         />
 
+      <PolygonSearch
+        polygons={polygons}
+        onSelect={setSelectedPolygon}
+      />
+        
       {error && (
         <pre style={{ color: "red" }}>
           {error}

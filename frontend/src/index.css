@@ -118,3 +118,22 @@ code {
   overflow: hidden;
   background: #ddd;
 }
+
+.search-block {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  margin-bottom: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.search-results {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+search-results button {
+  background: #444;
+}
