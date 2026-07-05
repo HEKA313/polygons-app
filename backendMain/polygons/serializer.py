@@ -4,7 +4,7 @@ from rest_framework import serializers
 from drf_spectacular.utils import extend_schema_field
 from drf_spectacular.types import OpenApiTypes
 
-from .models import Polygon, RejectedPolygon
+from .models import Polygon, PolygonUser, RejectedPolygon
 from .services import normalize_polygon
 from .checker_client import check_polygon_intersections
 
@@ -18,6 +18,8 @@ class PolygonsSerializer(serializers.ModelSerializer):
 		}
 	)
 
+	assigned_users = serializers.SerializerMethodField()
+
 	class Meta:
 		model = Polygon
 		fields = '__all__'
@@ -25,9 +27,11 @@ class PolygonsSerializer(serializers.ModelSerializer):
 		read_only_fields = (
 			'id',
 			'crosses_antimeridian',
+			'assigned_users',
 			'created_at',
 			'updated_at',
 		)
+
 	@extend_schema_field(OpenApiTypes.STR)
 	def validate_polygon(self, value):
 		try:
@@ -103,7 +107,21 @@ class PolygonsSerializer(serializers.ModelSerializer):
 				}
 			)
 
-		return super().create(validated_data)
+		polygon_object = super().create(validated_data)
+
+		request = self.context.get('request')
+
+		if request and request.user and request.user.is_authenticated:
+			PolygonUser.objects.get_or_create(
+				polygon=polygon_object,
+				user=request.user,
+				defaults={
+					"assigned_by": request.user,
+					"assigned_by_username": request.user.username,
+				},
+			)
+
+		return polygon_object
 
 	def update(self, instance, validated_data):
 		if "polygon" in validated_data:
@@ -114,6 +132,17 @@ class PolygonsSerializer(serializers.ModelSerializer):
 			)
 
 		return super().update(instance, validated_data)
+
+	def get_assigned_users(self, obj):
+		return [
+			{
+				"id": polygon_user.user.id,
+				"username": polygon_user.user.username,
+				"assigned_by_username": polygon_user.assigned_by_username,
+				"created_at": polygon_user.created_at,
+			}
+			for polygon_user in obj.polygon_users.select_related('user').all()
+		]
 
 
 class RejectedPolygonSerializer(serializers.ModelSerializer):

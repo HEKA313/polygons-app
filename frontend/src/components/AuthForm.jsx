@@ -6,7 +6,6 @@ export default function AuthForm({ onAuthSuccess, onNotify }) {
 	const [username, setUsername] = useState("");
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
-	const [role, setRole] = useState("user");
 	const [error, setError] = useState("");
 	const [isLoading, setIsLoading] = useState(false);
 
@@ -21,7 +20,6 @@ export default function AuthForm({ onAuthSuccess, onNotify }) {
 					username: username,
 					email: email,
 					password: password,
-					role: role,
 				});
 
 				onNotify("Регистрация прошла успешно", "success");
@@ -80,19 +78,6 @@ export default function AuthForm({ onAuthSuccess, onNotify }) {
 						placeholder="Пароль"
 					/>
 				</div>
-
-				{mode === "register" && (
-					<div>
-						<label>Роль</label>
-						<br />
-						<select
-							value={role}
-							onChange={(event) => setRole(event.target.value)}>
-							<option value="user">user</option>
-							<option value="admin">admin</option>
-						</select>
-					</div>
-				)}
 
 				<button type="submit" disabled={isLoading}>
 					{isLoading ? "Загрузка..." : mode === "login" ? "Войти" : "Зарегистрироваться"}

@@ -6,11 +6,6 @@ User = get_user_model()
 
 class RegistrationSerializer(serializers.ModelSerializer):
 	password = serializers.CharField(write_only=True, min_length=6)
-	role = serializers.ChoiceField(
-		choices=("admin", "user"),
-		write_only=True,
-		default="user",
-	)
 
 	class Meta:
 		model = User
@@ -19,7 +14,6 @@ class RegistrationSerializer(serializers.ModelSerializer):
 			"username",
 			"email",
 			"password",
-			"role",
 			"is_staff",
 			"is_superuser",
 		)
@@ -31,18 +25,13 @@ class RegistrationSerializer(serializers.ModelSerializer):
 		)
 
 	def create(self, validated_data):
-		role = validated_data.pop("role", "user")
 		password = validated_data.pop("password")
 
 		user = User(**validated_data)
 		user.set_password(password)
 
-		if role == "admin":
-			user.is_staff = True
-			user.is_superuser = True
-		else:
-			user.is_staff = False
-			user.is_superuser = False
+		user.is_staff = False
+		user.is_superuser = False
 
 		user.save()
 
