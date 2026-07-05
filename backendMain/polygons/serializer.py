@@ -107,7 +107,11 @@ class PolygonsSerializer(serializers.ModelSerializer):
 
 	def update(self, instance, validated_data):
 		if "polygon" in validated_data:
-			validated_data['polygon'] = getattr(self, '_crosses_antimeridian', instance.crosses_antimeridian)
+			validated_data['crosses_antimeridian'] = getattr(
+				self,
+				'_crosses_antimeridian',
+				instance.crosses_antimeridian,
+			)
 
 		return super().update(instance, validated_data)
 
