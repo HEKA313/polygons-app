@@ -1,6 +1,8 @@
 from django.contrib.gis.geos import GEOSGeometry
 from django.contrib.gis.geos.error import GEOSException
 from rest_framework import serializers
+from drf_spectacular.utils import extend_schema_field
+from drf_spectacular.types import OpenApiTypes
 
 from .models import Polygon, RejectedPolygon
 from .services import normalize_polygon
@@ -26,7 +28,7 @@ class PolygonsSerializer(serializers.ModelSerializer):
 			'created_at',
 			'updated_at',
 		)
-
+	@extend_schema_field(OpenApiTypes.STR)
 	def validate_polygon(self, value):
 		try:
 			geom = GEOSGeometry(value.strip(), srid=4326)
@@ -111,6 +113,8 @@ class PolygonsSerializer(serializers.ModelSerializer):
 
 
 class RejectedPolygonSerializer(serializers.ModelSerializer):
+	polygon = serializers.CharField(read_only=True)
+
 	class Meta:
 		model = RejectedPolygon
 		fields = '__all__'

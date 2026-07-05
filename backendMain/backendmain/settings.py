@@ -13,6 +13,8 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 import os
 from pathlib import Path
 
+from rest_framework.schemas import openapi
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -39,6 +41,8 @@ INSTALLED_APPS = [
 	'django.contrib.gis',
 	'rest_framework',
 	'corsheaders',
+	'drf_spectacular',
+
 	'polygons',
 ]
 
@@ -124,3 +128,13 @@ STATIC_URL = 'static/'
 ALLOWED_HOSTS = ["*"]
 
 CORS_ALLOW_ALL_ORIGINS = True
+
+REST_FRAMEWORK = {
+	"DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+}
+
+SPECTACULAR_SETTINGS = {
+	"TITLE": "Polygons API",
+	"DESCRIPTION": "API для работы с полигонами.",
+	"VERSION": "1.0.0",
+}
