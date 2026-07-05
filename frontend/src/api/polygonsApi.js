@@ -33,15 +33,64 @@ async function parseResponse(response) {
 	}
 }
 
-export async function getPolygons() {
-	console.log("TOKEN FROM API FILE:", localStorage.getItem("accessToken"));
-	console.log("HEADERS FROM API FILE:", getAuthHeaders());
+async function refreshAccessToken() {
+	const refreshToken = localStorage.getItem("refreshToken");
 
-	const response = await fetch(`${API_URL}/polygons/`, {
-		method: "GET",
+	if (!refreshToken) {
+		throw {
+			detail: "Refresh token not found",
+		};
+	}
+
+	const response = await fetch(`${API_URL}/auth/refresh/`, {
+		method: "POST",
 		headers: {
+			"Content-Type": "application/json",
+		},
+		body: JSON.stringify({
+			refresh: refreshToken,
+		}),
+	});
+
+	const result = await parseResponse(response);
+
+	if (!response.ok) {
+		logoutUser();
+		throw result;
+	}
+
+	localStorage.setItem("accessToken", result.access);
+
+	return result.access;
+}
+
+async function authorizedFetch(url, options = {}) {
+	const response = await fetch(url, {
+		...options,
+		headers: {
+			...(options.headers || {}),
 			...getAuthHeaders(),
 		},
+	});
+
+	if (response.status !== 401) {
+		return response;
+	}
+
+	await refreshAccessToken();
+
+	return fetch(url, {
+		...options,
+		headers: {
+			...(options.headers || {}),
+			...getAuthHeaders(),
+		},
+	});
+}
+
+export async function getPolygons() {
+	const response = await authorizedFetch(`${API_URL}/polygons/`, {
+		method: "GET",
 	});
 
 	const result = await parseResponse(response);
@@ -54,11 +103,8 @@ export async function getPolygons() {
 }
 
 export async function getRejectedPolygons() {
-	const response = await fetch(`${API_URL}/rejected-polygons/`, {
+	const response = await authorizedFetch(`${API_URL}/rejected-polygons/`, {
 		method: "GET",
-		headers: {
-			...getAuthHeaders(),
-		},
 	});
 
 	const result = await parseResponse(response);
@@ -73,11 +119,10 @@ export async function getRejectedPolygons() {
 export async function createPolygon(data) {
 	console.log("AUTH HEADERS:", getAuthHeaders());
 
-	const response = await fetch(`${API_URL}/polygons/`, {
+	const response = await authorizedFetch(`${API_URL}/polygons/`, {
 		method: "POST",
 		headers: {
 			"Content-Type": "application/json",
-			...getAuthHeaders(),
 		},
 		body: JSON.stringify(data),
 	});
@@ -94,11 +139,8 @@ export async function createPolygon(data) {
 export async function deletePolygon(id) {
 	console.log(getAuthHeaders());
 
-	const response = await fetch(`${API_URL}/polygons/${id}/`, {
+	const response = await authorizedFetch(`${API_URL}/polygons/${id}/`, {
 		method: "DELETE",
-		headers: {
-			...getAuthHeaders(),
-		},
 	});
 
 	const result = await parseResponse(response);
@@ -111,11 +153,8 @@ export async function deletePolygon(id) {
 }
 
 export async function deleteRejectedPolygon(id) {
-	const response = await fetch(`${API_URL}/rejected-polygons/${id}/`, {
+	const response = await authorizedFetch(`${API_URL}/rejected-polygons/${id}/`, {
 		method: "DELETE",
-		headers: {
-			...getAuthHeaders(),
-		},
 	});
 
 	const result = await parseResponse(response);
@@ -128,11 +167,10 @@ export async function deleteRejectedPolygon(id) {
 }
 
 export async function updatePolygon(id, data) {
-	const response = await fetch(`${API_URL}/polygons/${id}/`, {
+	const response = await authorizedFetch(`${API_URL}/polygons/${id}/`, {
 		method: "PATCH",
 		headers: {
 			"Content-Type": "application/json",
-			...getAuthHeaders(),
 		},
 		body: JSON.stringify(data),
 	});
@@ -193,11 +231,8 @@ export function logoutUser() {
 }
 
 export async function getCurrentUser() {
-	const response = await fetch(`${API_URL}/auth/me/`, {
+	const response = await authorizedFetch(`${API_URL}/auth/me/`, {
 		method: "GET",
-		headers: {
-			...getAuthHeaders(),
-		},
 	});
 
 	const result = await parseResponse(response);
