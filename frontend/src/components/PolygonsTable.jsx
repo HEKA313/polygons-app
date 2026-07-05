@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { deletePolygon, updatePolygon } from "../api/polygonsApi";
 
-export default function PolygonsTable({ polygons, onSuccess }) {
+export default function PolygonsTable({ polygons, onSuccess, onSelect }) {
 	const [editingId, setEditId] = useState(null);
 	const [editName, setEditName] = useState("");
 	const [editPolygon, setEditPolygon] = useState("");
@@ -66,7 +66,11 @@ export default function PolygonsTable({ polygons, onSuccess }) {
 
 				<tbody>
 					{polygons.map((polygon) => (
-						<tr key={polygon.id}>
+						<tr 
+							key={polygon.id}
+							onClick={() => onSelect(polygon)}
+							style={{ cursor: "pointer" }}
+						>
 							<td>{polygon.id}</td>
 							<td>
 								{editingId === polygon.id ? (
@@ -94,19 +98,43 @@ export default function PolygonsTable({ polygons, onSuccess }) {
 							<td>
 								{editingId === polygon.id ? (
 									<>
-										<button type="button" onClick={() => handleSave(polygon.id)}>
+										<button 
+											type="button"
+											onClick={(event) => {
+												event.stopPropagation();
+												handleSave(polygon.id);
+											}}
+										>
 											Сохранить
 										</button>
-										<button type="button" onClick={cancelEdit}>
+										<button
+											type="button"
+											onClick={(event) => {
+												event.stopPropagation();
+												cancelEdit();
+											}}
+										>
 											Отмена
 										</button>
 									</>
 								) : (
 									<>
-										<button type="button" onClick={() => startEdit(polygon)}>
+										<button 
+											type="button"
+											onClick={(event) => {
+												event.stopPropagation();
+												startEdit(polygon);
+											}}
+										>
 											Редактировать
 										</button>
-										<button type="button" onClick={() => handleDelete(polygon.id)}>
+										<button 
+											type="button"
+											onClick={(event) => {
+												event.stopPropagation();
+												handleDelete(polygon.id);
+											}}
+										>
 											Удалить
 										</button>
 									</>
