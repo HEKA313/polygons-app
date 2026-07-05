@@ -243,3 +243,37 @@ export async function getCurrentUser() {
 
 	return result;
 }
+
+export async function getUsers() {
+	const response = await authorizedFetch(`${API_URL}/auth/users/`, {
+		method: "GET",
+	});
+
+	const result = await parseResponse(response);
+
+	if (!response.ok) {
+		throw result;
+	}
+
+	return result;
+}
+
+export async function assignUsersToPolygon(polygonId, userIds) {
+	const response = await authorizedFetch(`${API_URL}/polygons/${polygonId}/assign-users/`, {
+		method: "POST",
+		headers: {
+			"Content-Type": "application/json",
+		},
+		body: JSON.stringify({
+			user_ids: userIds,
+		}),
+	});
+
+	const result = await parseResponse(response);
+
+	if (!response.ok) {
+		throw result;
+	}
+
+	return result;
+}

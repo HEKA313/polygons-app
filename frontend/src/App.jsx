@@ -4,6 +4,7 @@ import {
   getCurrentUser,
   getPolygons,
   getRejectedPolygons,
+  getUsers,
   logoutUser,
 } from "./api/polygonsApi"
 
@@ -25,6 +26,16 @@ export default function App() {
     Boolean(localStorage.getItem("accessToken"))
   );
   const [currentUser, setCurrentUser] = useState(null);
+  const [users, setUsers] = useState([]);
+
+  async function loadUsers() {
+    try {
+      const usersData = await getUsers();
+      setUsers(usersData);
+    } catch (error) {
+      console.error("Ошибка загрузки пользователей: ", error);
+    }
+  }
 
   function showNotification(message, type) {
     setNotification({
@@ -40,6 +51,7 @@ export default function App() {
     setPolygons([]);
     setRejectedPolygons([]);
     setCurrentUser(null);
+    setUsers([]);
     showNotification("Вы вышли из аккаунта", "info");
   }
 
@@ -69,6 +81,12 @@ export default function App() {
     setCurrentUser(user);
     return user;
   }
+
+  useEffect(() => {
+    if (currentUser?.role === "admin") {
+      loadUsers();
+    }
+  }, [currentUser]);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -145,6 +163,7 @@ export default function App() {
         onSelect={setSelectedPolygon}
         onNotify={showNotification}
         isAdmin={isAdmin}
+        users={users}
       />
 
       <hr />
