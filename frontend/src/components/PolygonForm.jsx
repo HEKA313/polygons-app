@@ -18,7 +18,7 @@ function buildWktPolygon(points) {
 	return "POLYGON((" + wktPoints.join(", ") + "))";
 }
 
-export default function PolygonForm({ onSuccess }) {
+export default function PolygonForm({ onSuccess, onNotify }) {
 	const [name, setName] = useState("");
 	const [lat, setLat] = useState("");
 	const [lon, setLon] = useState("");
@@ -87,13 +87,16 @@ export default function PolygonForm({ onSuccess }) {
 				name,
 				polygon,
 			});
-
 			setName("");
 			setLat("");
 			setLon("");
 			setPoints([]);
+			onNotify("Полигон успешно добавлен", "success");
 		} catch (error) {
+			const errorText = JSON.stringify(error, null, 2);
+			
 			setError(JSON.stringify(error, null, 2));
+			onNotify("Не удалось добавить полигон. Проверьте ошибку в форме", "error");
 		} finally {
 			await onSuccess();
 			setIsLoading(false);

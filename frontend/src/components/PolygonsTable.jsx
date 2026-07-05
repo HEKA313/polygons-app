@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { deletePolygon, updatePolygon } from "../api/polygonsApi";
 
-export default function PolygonsTable({ polygons, onSuccess, onSelect }) {
+export default function PolygonsTable({ polygons, onSuccess, onSelect, onNotyfy }) {
 	const [editingId, setEditId] = useState(null);
 	const [editName, setEditName] = useState("");
 	const [editPolygon, setEditPolygon] = useState("");
@@ -27,9 +27,11 @@ export default function PolygonsTable({ polygons, onSuccess, onSelect }) {
 
 			cancelEdit();
 			await onSuccess();
+			onNotify("Полигон успешно обновлён", "success");
 		} catch (error) {
 			console.error("Ошибка редактирования полигона: ", error);
 			alert("Не удалось обновить полигон");
+			onNotify("Полгон не удалось обновить", "error");
 		}
 	}
 
@@ -43,6 +45,7 @@ export default function PolygonsTable({ polygons, onSuccess, onSelect }) {
 		try {
 			await deletePolygon(id);
 			await onSuccess();
+			onNotify("Полигон удалён", "success");
 		} catch (error) {
 			console.error("Ошибка удаления полигона: ", error);
 			alert("Не удалось удалить полигон");

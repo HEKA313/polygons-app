@@ -1,6 +1,6 @@
 import { deleteRejectedPolygon } from "../api/polygonsApi";
 
-export default function RejectedPolygonsTable({ rejectedPolygons, onSuccess }) {
+export default function RejectedPolygonsTable({ rejectedPolygons, onSuccess, onNotify }) {
 	async function handleDelete(id) {
 		const isConfirmed = window.confirm("Удалить отклонённый полигон?");
 
@@ -11,9 +11,11 @@ export default function RejectedPolygonsTable({ rejectedPolygons, onSuccess }) {
 		try {
 			await deleteRejectedPolygon(id);
 			await onSuccess();
+			onNotify("Отклонённый полигон успешно удалён", "success");
 		} catch (error) {
 			console.error("Ошибка удаления отклонённого полигона: ", error);
 			alert("Не удалось удалить отклонённый полигон");
+			onNotify("Отклонённый полигон не удалён", "error");
 		}
 	}
 

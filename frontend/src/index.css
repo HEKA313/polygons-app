@@ -137,3 +137,47 @@ code {
 search-results button {
   background: #444;
 }
+
+.notification {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 1000;
+
+  min-width: 280px;
+  max-width: 420px;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+
+  padding: 14px 16px;
+  border-radius: 12px;
+
+  background: white;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+
+  font-size: 14px;
+}
+
+.notification-success {
+  border-left: 6px solid #2e7d32;
+}
+
+.notification-error {
+  border-left: 6px solid #c62828;
+}
+
+.notification-info {
+  border-left: 6px solid #1565c0;
+}
+
+.notification button {
+  width: auto;
+  padding: 4px 8px;
+  background: transparent;
+  color: #222;
+  font-size: 20px;
+  line-height: 1;
+}
