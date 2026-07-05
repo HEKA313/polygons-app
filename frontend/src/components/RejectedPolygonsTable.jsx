@@ -1,6 +1,6 @@
 import { deleteRejectedPolygon } from "../api/polygonsApi";
 
-export default function RejectedPolygonsTable({ rejectedPolygons, onSuccess, onNotify }) {
+export default function RejectedPolygonsTable({ rejectedPolygons, onSuccess, onNotify, isAdmin }) {
 	async function handleDelete(id) {
 		const isConfirmed = window.confirm("Удалить отклонённый полигон?");
 
@@ -44,9 +44,13 @@ export default function RejectedPolygonsTable({ rejectedPolygons, onSuccess, onN
 								<pre>{JSON.stringify(polygon.intersections, null, 2)}</pre>
 							</td>
 							<td>
-								<button type="button" onClick={() => handleDelete(polygon.id)}>
-									Удалить
-								</button>
+								{isAdmin ? (
+									<button type="button" onClick={() => handleDelete(polygon.id)}>
+										Удалить
+									</button>
+								) : (
+									<span>Только просмотр</span>
+								)}
 							</td>
 						</tr>
 					))}

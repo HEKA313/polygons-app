@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { deletePolygon, updatePolygon } from "../api/polygonsApi";
 
-export default function PolygonsTable({ polygons, onSuccess, onSelect, onNotyfy }) {
+export default function PolygonsTable({ polygons, onSuccess, onSelect, onNotyfy, isAdmin }) {
 	const [editingId, setEditId] = useState(null);
 	const [editName, setEditName] = useState("");
 	const [editPolygon, setEditPolygon] = useState("");
@@ -121,26 +121,30 @@ export default function PolygonsTable({ polygons, onSuccess, onSelect, onNotyfy 
 										</button>
 									</>
 								) : (
-									<>
-										<button 
-											type="button"
-											onClick={(event) => {
-												event.stopPropagation();
-												startEdit(polygon);
-											}}
-										>
-											Редактировать
-										</button>
-										<button 
-											type="button"
-											onClick={(event) => {
-												event.stopPropagation();
-												handleDelete(polygon.id);
-											}}
-										>
-											Удалить
-										</button>
-									</>
+									isAdmin ? (
+										<>
+											<button 
+												type="button"
+												onClick={(event) => {
+													event.stopPropagation();
+													startEdit(polygon);
+												}}
+											>
+												Редактировать
+											</button>
+											<button 
+												type="button"
+												onClick={(event) => {
+													event.stopPropagation();
+													handleDelete(polygon.id);
+												}}
+											>
+												Удалить
+											</button>
+										</>
+									) : (
+										<span>Только просмотр</span>
+									)
 								)}
 							</td>
 						</tr>

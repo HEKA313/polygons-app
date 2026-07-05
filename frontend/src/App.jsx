@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 
 import {
+  getCurrentUser,
   getPolygons,
   getRejectedPolygons,
   logoutUser,
-} from "./api/polygonsApi";
+} from "./api/polygonsApi"
 
 import AuthForm from "./components/AuthForm";
 import MapView from "./components/MapView";
@@ -23,6 +24,7 @@ export default function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(
     Boolean(localStorage.getItem("accessToken"))
   );
+  const [currentUser, setCurrentUser] = useState(null);
 
   function showNotification(message, type) {
     setNotification({
@@ -37,6 +39,7 @@ export default function App() {
     setSelectedPolygon(null);
     setPolygons([]);
     setRejectedPolygons([]);
+    setCurrentUser(null);
     showNotification("Вы вышли из аккаунта", "info");
   }
 
@@ -61,8 +64,15 @@ export default function App() {
     }
   }
 
+  async function loadCurrentUser() {
+    const user = await getCurrentUser();
+    setCurrentUser(user);
+    return user;
+  }
+
   useEffect(() => {
     if (isAuthenticated) {
+      loadCurrentUser();
       loadData();
     }
   }, [isAuthenticated]);
@@ -85,6 +95,8 @@ export default function App() {
     );
   }
 
+  const isAdmin = currentUser?.role === "admin";
+
   return (
     <div className="container">
       <h1>PolygonsApp</h1>
@@ -93,6 +105,12 @@ export default function App() {
         notification={notification}
         onClose={() => setNotification(null)}
       />
+
+      {currentUser && (
+        <p>
+          Вы вошли как: {currentUser.username} | роль: {currentUser.role}
+        </p>
+      )}
 
       <button type="button" onClick={handleLogout}>
         Выйти
@@ -126,6 +144,7 @@ export default function App() {
         onSuccess={loadData}
         onSelect={setSelectedPolygon}
         onNotify={showNotification}
+        isAdmin={isAdmin}
       />
 
       <hr />
@@ -134,6 +153,7 @@ export default function App() {
         rejectedPolygons={rejectedPolygons}
         onSuccess={loadData}
         onNotify={showNotification}
+        isAdmin={isAdmin}
       />
     </div>
   );

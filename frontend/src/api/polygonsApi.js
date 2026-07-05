@@ -191,3 +191,20 @@ export function logoutUser() {
 	localStorage.removeItem("accessToken");
 	localStorage.removeItem("refreshToken");
 }
+
+export async function getCurrentUser() {
+	const response = await fetch(`${API_URL}/auth/me/`, {
+		method: "GET",
+		headers: {
+			...getAuthHeaders(),
+		},
+	});
+
+	const result = await parseResponse(response);
+
+	if (!response.ok) {
+		throw result;
+	}
+
+	return result;
+}
