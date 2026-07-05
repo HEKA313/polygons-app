@@ -72,5 +72,20 @@ services:
     depends_on:
       - backend_main
 
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: polygons_pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    volumes:
+      - polygons_pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   polygons_postgis_data:
+  polygons_pgadmin_data:
